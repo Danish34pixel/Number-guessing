@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Number Guessing Game</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(
+          135deg,
+          #6b1c3d 0%,
+          #8b2845 50%,
+          #5a1530 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        background: linear-gradient(135deg, #f5e6d3 0%, #e8d5bc 100%);
+        backdrop-filter: blur(10px);
+        padding: 3rem;
+        border-radius: 25px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        max-width: 450px;
+        width: 100%;
+        text-align: center;
+        transform: translateY(0);
+        animation: slideIn 0.5s ease-out;
+        border: 3px solid #6b1c3d;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h1 {
+        color: #6b1c3d;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+        text-shadow: 2px 2px 4px rgba(107, 28, 61, 0.2);
+      }
+
+      .subtitle {
+        color: #8b2845;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        font-weight: 500;
+      }
+
+      .input-container {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+      }
+
+      input[type="number"] {
+        padding: 1rem;
+        font-size: 1.2rem;
+        width: 120px;
+        border: 3px solid #6b1c3d;
+        border-radius: 12px;
+        text-align: center;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        outline: none;
+        background: #faf5ed;
+        color: #6b1c3d;
+      }
+
+      input[type="number"]:focus {
+        border-color: #8b2845;
+        box-shadow: 0 0 0 4px rgba(107, 28, 61, 0.2);
+        transform: scale(1.05);
+      }
+
+      input[type="number"]:disabled {
+        background: #d4c4b0;
+        cursor: not-allowed;
+      }
+
+      button {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .guess-btn {
+        background: linear-gradient(135deg, #6b1c3d 0%, #8b2845 100%);
+        color: #f5e6d3;
+        box-shadow: 0 4px 15px rgba(107, 28, 61, 0.4);
+      }
+
+      .guess-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(107, 28, 61, 0.6);
+        background: linear-gradient(135deg, #8b2845 0%, #6b1c3d 100%);
+      }
+
+      .guess-btn:active {
+        transform: translateY(0);
+      }
+
+      .message {
+        margin-top: 1.5rem;
+        padding: 1.5rem;
+        border-radius: 15px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+      }
+
+      .message.low {
+        background: linear-gradient(135deg, #d4a574 0%, #c89563 100%);
+        color: #5a1530;
+        border-color: #b8814e;
+        animation: shake 0.5s ease;
+      }
+
+      .message.high {
+        background: linear-gradient(135deg, #e8c4a8 0%, #d4b094 100%);
+        color: #6b1c3d;
+        border-color: #c09976;
+        animation: shake 0.5s ease;
+      }
+
+      .message.success {
+        background: linear-gradient(135deg, #8b2845 0%, #6b1c3d 100%);
+        color: #f5e6d3;
+        border-color: #5a1530;
+        animation: bounce 0.6s ease;
+      }
+
+      .message.error {
+        background: linear-gradient(135deg, #a8344d 0%, #8b2845 100%);
+        color: #f5e6d3;
+        border-color: #6b1c3d;
+        animation: shake 0.5s ease;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .tries {
+        margin-top: 1rem;
+        font-size: 1rem;
+        color: #8b2845;
+        font-weight: 600;
+      }
+
+      .reset-btn {
+        background: linear-gradient(135deg, #8b2845 0%, #a8344d 100%);
+        color: #f5e6d3;
+        margin-top: 1.5rem;
+        box-shadow: 0 4px 15px rgba(139, 40, 69, 0.4);
+        display: none;
+      }
+
+      .reset-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(139, 40, 69, 0.6);
+        background: linear-gradient(135deg, #a8344d 0%, #8b2845 100%);
+      }
+
+      .reset-btn.show {
+        display: inline-block;
+        animation: slideIn 0.5s ease-out;
+      }
+
+      .emoji {
+        font-size: 2rem;
+        margin-right: 0.5rem;
+      }
+
+      /* Remove number input arrows */
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      input[type="number"] {
+        -moz-appearance: textfield;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🎯 Guess the Number</h1>
+      <p class="subtitle">I'm thinking of a number between 1 and 100</p>
+      <div class="input-container">
+        <input
+          type="number"
+          id="guessInput"
+          min="1"
+          max="100"
+          placeholder="?"
+        />
+        <button class="guess-btn" onclick="makeGuess()">Guess</button>
+      </div>
+      <div class="message" id="message"></div>
+      <div class="tries" id="tries"></div>
+      <button class="reset-btn" onclick="resetGame()" id="resetBtn">
+        🔄 Play Again
+      </button>
+    </div>
+    <script>
+      let num = Math.floor(Math.random() * 100) + 1;
+      let tries = 0;
+      const message = document.getElementById("message");
+      const triesDiv = document.getElementById("tries");
+      const resetBtn = document.getElementById("resetBtn");
+      const guessInput = document.getElementById("guessInput");
+
+      guessInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          makeGuess();
+        }
+      });
+
+      function makeGuess() {
+        const guess = parseInt(guessInput.value);
+
+        message.className = "message";
+
+        if (isNaN(guess) || guess < 1 || guess > 100) {
+          message.textContent = "⚠️ Please enter a number between 1 and 100";
+          message.classList.add("error");
+          return;
+        }
+
+        tries++;
+
+        if (guess < num) {
+          message.innerHTML =
+            '<span class="emoji">📈</span> Too low! Try higher!';
+          message.classList.add("low");
+        } else if (guess > num) {
+          message.innerHTML =
+            '<span class="emoji">📉</span> Too high! Try lower!';
+          message.classList.add("high");
+        } else {
+          message.innerHTML = `<span class="emoji">🎉</span> Perfect! You found ${num} in ${tries} ${
+            tries === 1 ? "try" : "tries"
+          }!`;
+          message.classList.add("success");
+          resetBtn.classList.add("show");
+          guessInput.disabled = true;
+        }
+
+        triesDiv.textContent = `Attempts: ${tries}`;
+        guessInput.value = "";
+        guessInput.focus();
+      }
+
+      function resetGame() {
+        num = Math.floor(Math.random() * 100) + 1;
+        tries = 0;
+        message.textContent = "";
+        message.className = "message";
+        triesDiv.textContent = "";
+        guessInput.disabled = false;
+        guessInput.value = "";
+        resetBtn.classList.remove("show");
+        guessInput.focus();
+      }
+
+      guessInput.focus();
+    </script>
+  </body>
+</html>
